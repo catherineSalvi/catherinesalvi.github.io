@@ -1,3 +1,20 @@
+// Original, synthesized retro sound effects. Sound starts muted.
+let audioContext, soundEnabled=false, stepDistance=0;
+const soundButton=document.createElement('button');
+soundButton.textContent='Sound: off'; soundButton.setAttribute('aria-pressed','false');
+soundButton.style.marginTop='8px';
+document.getElementById('instructions').after(soundButton);
+function tone(frequency, endFrequency, duration, volume, delay=0, type='triangle'){
+ if(!soundEnabled || !audioContext || audioContext.state!=='running')return;
+ const t=audioContext.currentTime+delay, oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
+ oscillator.type=type; oscillator.frequency.setValueAtTime(frequency,t); oscillator.frequency.exponentialRampToValueAtTime(endFrequency,t+duration);
+ gain.gain.setValueAtTime(.0001,t); gain.gain.exponentialRampToValueAtTime(volume,t+.008); gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(t); oscillator.stop(t+duration+.01);
+}
+soundButton.addEventListener('click',async()=>{
+ if(soundEnabled){soundEnabled=false; soundButton.textContent='Sound: off'; soundButton.setAttribute('aria-pressed','false'); canvas.focus(); return;}
+ try{const Audio=window.AudioContext||window.webkitAudioContext; if(!Audio)return; audioContext ||= new Audio(); await audioContext.resume(); soundEnabled=true; soundButton.textContent='Sound: on'; soundButton.setAttribute('aria-pressed','true'); tone(440,660,.09,.025); }catch(e){soundButton.textContent='Sound unavailable';} canvas.focus();
+});
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const prompt = document.getElementById('interaction-prompt');
@@ -25,6 +42,7 @@ function openPage(id){
  document.getElementById('window-title').textContent=pages[id][0];
  document.getElementById('window-content').innerHTML=pages[id][1];
  modal.showModal();
+ tone(523,523,.09,.025);tone(659,659,.12,.025,.075);
 }
 const nav=document.querySelector('nav');
 if(nav && !nav.querySelector('[data-open="hometown"]')){
@@ -32,14 +50,14 @@ if(nav && !nav.querySelector('[data-open="hometown"]')){
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.open)));
 document.getElementById('close-window').addEventListener('click',()=>modal.close());
-modal.addEventListener('close',()=>{keys.clear();canvas.focus();});
+modal.addEventListener('close',()=>{keys.clear();canvas.focus();tone(440,330,.12,.022);});
 function nearest(){
  let best=null, distance=46;
  for(const o of objects){const wall=o.y<30; const d=wall?Math.hypot(Math.max(o.x-player.x,0,player.x-o.x-o.w),player.y-155):Math.hypot(Math.max(o.x-player.x,0,player.x-o.x-o.w),Math.max(o.y-player.y,0,player.y-o.y-o.h));if(d<distance){best=o;distance=d;}}
  return best;
 }
 function interact(){const o=nearest();if(o)openPage(o.id);else if(dialogue)dialogue.textContent='Walk closer to an object, or click it.';}
-function jump(){if(!player.jump)player.jump=.001;}
+function jump(){if(!player.jump){player.jump=.001;tone(260,620,.14,.025);}}
 function canMove(x,y){
  const r=9;
  return x>=38 && x<=602 && y>=153 && y<=443 && !obstacles.some(o=>x+r>o.x && x-r<o.x+o.w && y+r>o.y && y-r<o.y+o.h);
@@ -73,9 +91,11 @@ function update(dt){
  if(player.moving){
  player.direction=dy?(dy>0?'down':'up'):(dx>0?'right':'left');
  const n=Math.hypot(dx,dy);dx=dx/n*150*dt;dy=dy/n*150*dt;
+ const oldX=player.x,oldY=player.y;
  if(canMove(player.x+dx,player.y))player.x+=dx;
  if(canMove(player.x,player.y+dy))player.y+=dy;
  player.walk+=dt;
+ if(!player.jump){stepDistance+=Math.hypot(player.x-oldX,player.y-oldY);if(stepDistance>=35){stepDistance=0;tone(125,65,.055,.012);}}
  }
  if(player.jump){player.jump+=dt;if(player.jump>=.55)player.jump=0;}
  const o=nearest();if(prompt){prompt.textContent=o?'E / Tap: '+o.name:'';prompt.style.display=o?'block':'none';}
