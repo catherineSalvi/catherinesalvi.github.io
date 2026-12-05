@@ -1,0 +1,172 @@
+
+/* Basic website appearance */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px;
+    background: #151515;
+    color: #f4f0e6;
+    font-family: "Courier New", monospace;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #b5b5b5;
+    font-size: 14px;
+}
+
+/* Navigation */
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px auto;
+}
+
+button {
+    background: #222;
+    color: #f4f0e6;
+    border: 2px solid #aaa;
+    padding: 10px 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #383838;
+    border-color: #f5d98b;
+    color: #f5d98b;
+}
+
+button:focus-visible {
+    outline: 2px solid #f5d98b;
+    outline-offset: 3px;
+}
+
+/* Game screen */
+
+main {
+    max-width: 640px;
+    margin: auto;
+}
+
+#game-container {
+    position: relative;
+    border: 4px solid #f4f0e6;
+    background: #000;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    touch-action: none;
+}
+
+/* Interaction prompt */
+
+#interaction-prompt {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #151515;
+    color: white;
+    padding: 8px 12px;
+    pointer-events: none;
+    font-size: 13px;
+}
+
+#interaction-prompt:empty {
+    display: none;
+}
+
+/* Dialogue box */
+
+#dialogue {
+    border: 3px solid #f4f0e6;
+    background: #000;
+    padding: 18px;
+    margin-top: 14px;
+    min-height: 80px;
+    text-align: left;
+    line-height: 1.6;
+}
+
+/* Pop-up windows */
+
+dialog {
+    width: min(560px, 90vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #151515;
+    color: #f4f0e6;
+    border: 4px solid #f4f0e6;
+    padding: 30px;
+    text-align: left;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+#close-window {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    font-size: 20px;
+}
+
+#window-content {
+    line-height: 1.7;
+}
+
+/* Mobile controls */
+
+#mobile-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+#mobile-controls button {
+    min-width: 48px;
+    min-height: 44px;
+    touch-action: none;
+    user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #mobile-controls {
+        display: none;
+    }
+}
+
+/* Instructions and footer */
+
+#instructions {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    margin-top: 32px;
+    color: #888;
+    font-size: 12px;
+}
